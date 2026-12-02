@@ -164,12 +164,12 @@
     { id: "passwords", label: "🔑 Passwords", group: "Marketing", render: renderPasswords },
     // Admin & Logistics
     { id: "registration", label: "Registration", group: "Admin & Logistics", render: renderReg },
-    { id: "order", label: "Inventory", group: "Admin & Logistics", render: renderOrder },
+    { id: "order", label: "Product Stock", group: "Admin & Logistics", render: renderOrder },
     { id: "assets", label: "Asset Register", group: "Admin & Logistics", render: renderAssets },
     { id: "demo", label: "Demo Machines", group: "Admin & Logistics", render: renderDemo },
     { id: "demoflow", label: "Demo Process", group: "Admin & Logistics", render: renderDemoFlow },
     { id: "challan", label: "Delivery Challan", group: "Admin & Logistics", render: renderChallan },
-    { id: "brochures", label: "Brochure Stock", group: "Admin & Logistics", render: renderBrochures },
+    { id: "brochures", label: "Marketing Material", group: "Admin & Logistics", render: renderBrochures },
     { id: "travelpolicy", label: "Travel Policy", group: "Admin & Logistics", render: renderTravelPolicy },
     { id: "weeklyOps", label: "Duties", group: "Admin & Logistics", render: () => renderWeekly("Admin & Logistics") },
     { id: "admin", label: "⚙ Admin", group: "⚙ Admin", render: renderAdmin },
@@ -2968,7 +2968,7 @@
       <td class="num">${rupee(r.landing, { decimals: 0 })}</td>
       <td class="num t-name">${r.money > 0 ? rupee(r.money, { decimals: 0 }) : "—"}</td></tr>`).join("");
     return `<div class="block" style="margin-top:22px"><h2>Reorder — money required (admin)</h2>
-      <div class="callout">Landing = EXW × USD→INR × (1 + customs) + transport. Money required = To-buy × landing. Excl. GST. Uses the current stock, FX and customs set on the Inventory tab.</div>
+      <div class="callout">Landing = EXW × USD→INR × (1 + customs) + transport. Money required = To-buy × landing. Excl. GST. Uses the current stock, FX and customs set on the Product Stock tab.</div>
       ${table(head, body)}
       <div class="stat-row" style="margin-top:12px"><div class="stat k-warn"><b>${total ? rupeeShort(total) : "—"}</b><span>Total money required</span></div></div>
     </div>`;
@@ -9246,7 +9246,7 @@
         { id: "fnw19", task: "Viisvesh · Attend to calls, emails and messages (daily / ongoing)", priority: "Medium", remark: "" },
         { id: "fnw20", task: "Viisvesh · Add docket details to the Bigin notes (daily)", priority: "Medium", remark: "" },
         { id: "fnw21", task: "Viisvesh · Prepare ledgers as required by Sonal (as needed)", priority: "Medium", remark: "" },
-        { id: "fnw22", task: "Viisvesh · Update and maintain the Inventory Dashboard (weekly)", priority: "High", remark: "" },
+        { id: "fnw22", task: "Viisvesh · Update and maintain the Product Stock Dashboard (weekly)", priority: "High", remark: "" },
         { id: "fnw23", task: "Viisvesh · Review the Pondy team's employee expenses (weekly)", priority: "Medium", remark: "" },
         { id: "fnw25", task: "Viisvesh · Attend the blocker call (weekly) — with Bhanu, Sonal, Arjun and Dhinesh", priority: "High", remark: "" },
       ],
@@ -9456,7 +9456,7 @@
       .map((x, i) => `<th class="${i === 1 ? "" : "num"}">${x}</th>`).join("");
     const totalRow = `<tr class="cprice-total"><td></td><td class="t-name"><b>TOTAL</b></td><td class="num"><b>${brochRup(tValue)}</b></td><td class="num"><b>${tZk}</b></td><td class="num"><b>${tPondy}</b></td><td class="num"><b>${tEvent}</b></td><td class="num"><b>${tTotal}</b></td><td></td><td class="num"><b>${nReorder} to reorder</b></td><td></td></tr>`;
     return `
-      <div class="section-head"><h1>Brochure Stock</h1>
+      <div class="section-head"><h1>Marketing Material</h1>
         <p>Current brochure &amp; print-material stock by location. Total = Zirakpur + Pondy + Event; a brochure is flagged <b>Reorder</b> when the total is at or below its reorder level. Use <b>📋 In/Out</b> on a row to record who received brochures and to keep the cost history.${ed ? " Editable — saves for everyone." : " Read-only."}</p></div>
       <div class="card" style="margin-bottom:14px"><div class="stat-row">
         <div class="stat"><b>${brochures.length}</b><span>Brochure types</span></div>
@@ -12853,7 +12853,7 @@
 
     const lineSelector = `
       <div class="controls">
-        <label class="inv-line"><span>Inventory line</span>
+        <label class="inv-line"><span>Product line</span>
           <select id="invLine" class="select">${lineOpts}</select>
         </label>
       </div>`;
@@ -12861,8 +12861,8 @@
     if (!line.ready) {
       return `
       <div class="section-head">
-        <h1>Inventory</h1>
-        <p>Stock, reorder planning and sell-status across product lines. Select a line to view its inventory.</p>
+        <h1>Product Stock</h1>
+        <p>Stock, reorder planning and sell-status across product lines. Select a line to view its stock.</p>
       </div>
       ${lineSelector}
       <div class="card" style="text-align:center;padding:44px 20px">
@@ -12878,7 +12878,7 @@
 
     return `
       <div class="section-head">
-        <h1>Inventory — Esthemax</h1>
+        <h1>Product Stock — Esthemax</h1>
         <p><b>Ordered</b> + <b>Ordered date</b>, received stock (<b>Pondy</b> &amp; <b>Zirakpur</b> offices) and damaged units (<b>Dmg·Py</b> / <b>Dmg·Zk</b>) are filled by Ayush. <b>Total</b> = Pondy + Zirakpur; <b>Non-usable</b> = total damaged; <b>Usable</b> = Total − Non-usable. The <b>Status</b> (Saleable / On hold) is set <b>manually</b> — or leave it on <b>Auto</b> (usable ≥ Required). The <b>6-mo avg</b> is shown for reference. ${isAdmin() ? "Edit inline, or <b>⬇ Download Excel</b>, fill it, and <b>⬆ Upload Excel</b> back — matched by item name." : "Read-only view."}</p>
       </div>
       ${lineSelector}
@@ -13089,9 +13089,9 @@
     }, 0);
 
     return `
-      <div class="section-head"><h1>Inventory — ${esc(line.label)}</h1></div>
+      <div class="section-head"><h1>Product Stock — ${esc(line.label)}</h1></div>
       <div class="controls">
-        <label class="inv-line"><span>Inventory line</span><select id="invLine" class="select">${lineOpts}</select></label>
+        <label class="inv-line"><span>Product line</span><select id="invLine" class="select">${lineOpts}</select></label>
       </div>
       <div class="controls"><input id="ordSearch" class="search" type="search" placeholder="Search ${line.id === "celluma" ? "variant" : "machine"}…" value="${esc(orderState.q)}">${admin ? `<button id="invAddBtn" class="dl-btn" type="button">＋ Add ${line.id === "celluma" ? "variant" : "device"}</button>` : ""}</div>
       <div class="table-wrap"><table class="inv-table">
@@ -13152,9 +13152,9 @@
       wireConsumables();
     }, 0);
     return `
-      <div class="section-head"><h1>Inventory — ${esc(line.label)}</h1><p>Device consumables stock (from the Consumables Stock recording sheet). Set the <b>Compatible Device</b> for each item from the dropdown. ${admin ? "Editable — saves for everyone." : "Read-only."}</p></div>
+      <div class="section-head"><h1>Product Stock — ${esc(line.label)}</h1><p>Device consumables stock (from the Consumables Stock recording sheet). Set the <b>Compatible Device</b> for each item from the dropdown. ${admin ? "Editable — saves for everyone." : "Read-only."}</p></div>
       <div class="controls">
-        <label class="inv-line"><span>Inventory line</span><select id="invLine" class="select">${lineOpts}</select></label>
+        <label class="inv-line"><span>Product line</span><select id="invLine" class="select">${lineOpts}</select></label>
       </div>
       <div class="controls"><input id="ordSearch" class="search" type="search" placeholder="Search consumable…" value="${esc(orderState.q)}">${admin ? `<button id="invAddBtn" class="dl-btn" type="button">＋ Add consumable</button>` : ""}</div>
       <div class="table-wrap"><table class="inv-table">
@@ -14487,6 +14487,7 @@
     leads: ["Casovil Sales", "Casovil Leads", "Leads"],
     targets: ["HQ Targets"],
     order: ["Inventory"],
+    brochures: ["Brochure Stock"],
     payments: ["Outstanding Payment", "Payments"],
     social: ["Social Media"],
   };
