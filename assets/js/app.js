@@ -2027,30 +2027,43 @@
     });
   }
   // Build a downloadable incentive PDF for one audience ("salesperson" | "manager").
-  function buildIncentivePdf(who) {
+  // Build the incentive PDF for ONE product section (device / celluma /
+  // esthemax) or the terms, so each line downloads separately (Celluma and
+  // Esthemax are no longer merged into a single sheet). The incentive T&C are
+  // appended to each product sheet for context.
+  function buildIncentivePdf(who, section) {
+    section = section || "device";
     const stamp = new Date().toLocaleDateString("en-IN", { year: "numeric", month: "short", day: "numeric" });
     const label = who === "manager" ? "Sales Manager" : "Sales Person";
-    const dg = who === "manager" ? "dmgr" : "dsp";
-    const devTbl = pTable(
-      [{ label: "Device" }, { label: "Standard (L)", num: 1 }, { label: "Minimum (L)", num: 1 }, { label: "Std Incentive", num: 1 }, { label: "Min Incentive", num: 1 }, { label: "Above Standard" }],
-      (D.incentives.device[who] || []).concat(EXTRA_INC_DEVICES).map((r) => `<tr><td>${esc(r.device)}</td><td class="num">${ovGet(`${dg}:${r.device}:standard`, r.standard) ?? "—"}</td><td class="num">${ovGet(`${dg}:${r.device}:minimum`, r.minimum) ?? "—"}</td><td class="num">${rupee(ovGet(`${dg}:${r.device}:stdIncentive`, r.stdIncentive))}</td><td class="num">${rupee(ovGet(`${dg}:${r.device}:minIncentive`, r.minIncentive))}</td><td>${esc(ovGet(`${dg}:${r.device}:aboveStd`, r.aboveStd) || "—")}</td></tr>`).join(""));
-    const celKey = who === "manager" ? "managerIncentive" : "salespersonIncentive";
-    const celTbl = pTable(
-      [{ label: "Celluma model" }, { label: "Selling", num: 1 }, { label: label + " incentive", num: 1 }],
-      D.incentives.celluma.map((r) => `<tr><td>${esc(r.model)}</td><td class="num">${rupee(ovGet(`cel:${r.model}:sellingPrice`, r.sellingPrice))}</td><td class="num">${rupee(ovGet(`cel:${r.model}:${celKey}`, r[celKey]))}</td></tr>`).join(""));
-    const eg = who === "manager" ? "emgr" : "esp";
-    const esthTbl = pTable(
-      [{ label: "Tier" }, { label: "Boxes min", num: 1 }, { label: "Boxes max", num: 1 }, { label: "₹/Box", num: 1 }, { label: "Label" }],
-      (D.incentives.esthemax[who] || []).map((x) => `<tr><td>${esc(x.tier)}</td><td class="num">${ovGet(`${eg}:${x.tier}:min`, x.min)}</td><td class="num">${esc(ovGet(`${eg}:${x.tier}:max`, x.max))}</td><td class="num">${rupee(ovGet(`${eg}:${x.tier}:incentive`, x.incentive))}</td><td>${esc(ovGet(`${eg}:${x.tier}:label`, x.label))}</td></tr>`).join(""));
+    const titleOf = { device: "Devices", celluma: "Celluma", esthemax: "Esthemax (slab)", terms: "Incentive Terms" };
+    const sectTitle = titleOf[section] || "Incentives";
     const terms = getTerms().map((sec) => `<h3>${esc(sec.title)}</h3><ul>${sec.items.map((it) => `<li>${esc(it)}</li>`).join("")}</ul>`).join("");
+    if (section === "terms") {
+      return `<div class="p-section"><h1>${esc(D.meta.company)} — ${label} Incentive Terms</h1><div class="p-sub">FY 2026-27</div><p class="p-meta">Generated ${esc(stamp)}</p><h2>Incentive terms &amp; conditions</h2>${terms}</div>`;
+    }
+    let tbl = "";
+    if (section === "device") {
+      const dg = who === "manager" ? "dmgr" : "dsp";
+      tbl = `<h2>Devices</h2>` + pTable(
+        [{ label: "Device" }, { label: "Standard (L)", num: 1 }, { label: "Minimum (L)", num: 1 }, { label: "Std Incentive", num: 1 }, { label: "Min Incentive", num: 1 }, { label: "Above Standard" }],
+        (D.incentives.device[who] || []).concat(EXTRA_INC_DEVICES).map((r) => `<tr><td>${esc(r.device)}</td><td class="num">${ovGet(`${dg}:${r.device}:standard`, r.standard) ?? "—"}</td><td class="num">${ovGet(`${dg}:${r.device}:minimum`, r.minimum) ?? "—"}</td><td class="num">${rupee(ovGet(`${dg}:${r.device}:stdIncentive`, r.stdIncentive))}</td><td class="num">${rupee(ovGet(`${dg}:${r.device}:minIncentive`, r.minIncentive))}</td><td>${esc(ovGet(`${dg}:${r.device}:aboveStd`, r.aboveStd) || "—")}</td></tr>`).join(""));
+    } else if (section === "celluma") {
+      const celKey = who === "manager" ? "managerIncentive" : "salespersonIncentive";
+      tbl = `<h2>Celluma</h2>` + pTable(
+        [{ label: "Celluma model" }, { label: "Selling", num: 1 }, { label: label + " incentive", num: 1 }],
+        D.incentives.celluma.map((r) => `<tr><td>${esc(r.model)}</td><td class="num">${rupee(ovGet(`cel:${r.model}:sellingPrice`, r.sellingPrice))}</td><td class="num">${rupee(ovGet(`cel:${r.model}:${celKey}`, r[celKey]))}</td></tr>`).join(""));
+    } else if (section === "esthemax") {
+      const eg = who === "manager" ? "emgr" : "esp";
+      tbl = `<h2>Esthemax (slab)</h2>` + pTable(
+        [{ label: "Tier" }, { label: "Boxes min", num: 1 }, { label: "Boxes max", num: 1 }, { label: "₹/Box", num: 1 }, { label: "Label" }],
+        (D.incentives.esthemax[who] || []).map((x) => `<tr><td>${esc(x.tier)}</td><td class="num">${ovGet(`${eg}:${x.tier}:min`, x.min)}</td><td class="num">${esc(ovGet(`${eg}:${x.tier}:max`, x.max))}</td><td class="num">${rupee(ovGet(`${eg}:${x.tier}:incentive`, x.incentive))}</td><td>${esc(ovGet(`${eg}:${x.tier}:label`, x.label))}</td></tr>`).join(""));
+    }
     return `
       <div class="p-section">
-        <h1>${esc(D.meta.company)} — ${label} Incentives</h1>
-        <div class="p-sub">FY 2026-27 · Devices, Celluma &amp; Esthemax</div>
+        <h1>${esc(D.meta.company)} — ${label} ${esc(sectTitle)} Incentives</h1>
+        <div class="p-sub">FY 2026-27 · ${esc(sectTitle)}</div>
         <p class="p-meta">Generated ${esc(stamp)} · All figures excl. GST</p>
-        <h2>Devices</h2>${devTbl}
-        <h2>Celluma</h2>${celTbl}
-        <h2>Esthemax (slab)</h2>${esthTbl}
+        ${tbl}
       </div>
       <div class="p-section p-break">
         <h2>Incentive terms &amp; conditions</h2>${terms}
@@ -2059,7 +2072,7 @@
   function downloadIncentivePdf(who) {
     let area = document.getElementById("printArea");
     if (!area) { area = document.createElement("div"); area.id = "printArea"; document.body.appendChild(area); }
-    area.innerHTML = buildIncentivePdf(who);
+    area.innerHTML = buildIncentivePdf(who, incView);
     document.body.classList.add("printing");
     const cleanup = () => { document.body.classList.remove("printing"); window.removeEventListener("afterprint", cleanup); };
     window.addEventListener("afterprint", cleanup);
@@ -2072,11 +2085,18 @@
     if (incWho === "manager" && !canSeeManagerInc()) incWho = "sales";
     const refresh = () => { $("#incBody").innerHTML = incBody(); wireAccordion(); wireTermsEditor(); wireOverrides(); wireIncCalc(); };
     setTimeout(() => {
+      const incSectLabel = () => ({ device: "Devices", celluma: "Celluma", esthemax: "Esthemax", terms: "Terms" }[incView] || "");
+      const updateIncDlLabels = () => {
+        const sp = document.getElementById("incDlSp"); if (sp) sp.textContent = `⬇ Salesperson · ${incSectLabel()} (PDF)`;
+        const mg = document.getElementById("incDlMgr"); if (mg) mg.textContent = `⬇ Manager · ${incSectLabel()} (PDF)`;
+      };
+      updateIncDlLabels();
       document.querySelectorAll("[data-inc]").forEach((b) => {
         b.onclick = () => {
           incView = b.dataset.inc;
           document.querySelectorAll("[data-inc]").forEach((x) => x.classList.toggle("active", x === b));
           document.getElementById("incWhoSeg").style.display = incView === "terms" ? "none" : "";
+          updateIncDlLabels();
           refresh();
         };
       });
