@@ -514,6 +514,7 @@ td[contenteditable="true"]:focus { outline: 2px solid var(--accent); outline-off
 .edit-chip.no { background: var(--surface-3); color: var(--text-2); }
 .page-edit-note b { color: var(--text); font-weight: 700; }
 .pen-line { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
+.page-edit-note b.pen-when-lead { color: var(--accent); font-variant-numeric: tabular-nums; }
 .pen-ico { color: var(--accent); font-weight: 700; }
 .pen-what { color: var(--text); }
 .pen-toggle { margin-left: auto; }

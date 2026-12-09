@@ -14506,7 +14506,7 @@
   function pageEditInner(tabId) {
     const list = pageEditsFor(tabId);
     if (!list.length) {
-      return `<div class="pen-line"><span class="pen-ico">📋</span> <b>Activity log</b> · no changes recorded yet on this page.</div>`;
+      return `<div class="pen-line"><span class="pen-ico">🕒</span> <b>Last updated</b> · no changes recorded yet on this page.</div>`;
     }
     const e = list[0];
     const who = e.by || "someone";
@@ -14514,7 +14514,7 @@
     const more = `<button type="button" class="linkish pen-toggle">Show full log (${list.length})</button>`;
     const rows = list.slice(0, 100).map((x) =>
       `<li><span class="peh-when">${esc(fmtWhen(x.at))}</span> · <b>${esc(x.by || "—")}</b>${x.what ? ` — ${esc(x.what)}` : ""}</li>`).join("");
-    return `<div class="pen-line"><span class="pen-ico">📋</span> <b>Activity log</b> · last change by <b>${esc(who)}</b> · ${esc(fmtWhen(e.at))}${what} ${more}</div>` +
+    return `<div class="pen-line"><span class="pen-ico">🕒</span> <b>Last updated</b> <b class="pen-when-lead">${esc(fmtWhen(e.at))}</b> · by <b>${esc(who)}</b>${what} ${more}</div>` +
       `<ul class="pen-history" hidden>${rows}</ul>`;
   }
   // The banner element markup, prepended to every rendered page (always shown).
